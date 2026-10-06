@@ -28,6 +28,17 @@ bun run build                          # production bundle
 Setting `NEXT_PUBLIC_BASE_PATH=""` drops the `/us/marriage` prefix so the dev
 server serves at the root — matches the Oregon Kicker convention.
 
+## Household journey
+
+The form uses `policyengine-household-wizard/primitives` for step navigation,
+visited-step tracking, heading and error focus, and editable review rows.
+The marriage calculator owns its US and UK questions, raw-input validation,
+country defaults, and calculation payloads. Section editors retain draft
+answers until Save or Cancel, including conditional childcare follow-ups.
+
+The [hosted browser checks](e2e/README.md) exercise desktop and mobile journeys
+with synthetic API responses. They complement the pinned-engine tests below.
+
 ## US childcare, early education and disability
 
 US calculations use the app-owned [household backend](backend/README.md), pinned

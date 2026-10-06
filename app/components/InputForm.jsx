@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useWizardSteps, useWizardStepFocus } from "policyengine-household-wizard/primitives";
 
 import { isRentedTenure } from "@/lib/api";
 import { getInputSections, getInputSection } from "@/lib/inputSections";
@@ -32,13 +33,9 @@ function joinWithAnd(items) {
 const DEFAULT_INCOME = 45000;
 
 export default function InputForm({ country, countries, countryId, onCountryChange, onCalculate, loading, initialValues, section = null, onCancel }) {
-  const [activeSection, setActiveSection] = useState(section || "comparison");
-  const [furthestStep, setFurthestStep] = useState(0);
   const [followup, setFollowup] = useState(null);
   const [initialCountry] = useState(country.id);
   const formRef = useRef(null);
-  const stepHeadingRef = useRef(null);
-  const previousSection = useRef(activeSection);
   const iv = initialValues || {};
   const [regionCode, setRegionCode] = useState(iv.regionCode || iv.stateCode || country.defaultRegion);
   const [headIncome, setHeadIncome] = useState(
@@ -89,19 +86,29 @@ export default function InputForm({ country, countries, countryId, onCountryChan
     formatIncome(iv.pensionIncome?.spouse || 0),
   );
   const [errors, setErrors] = useState({});
-  useEffect(() => {
-    stepHeadingRef.current?.focus({ preventScroll: true });
-    if (!section && previousSection.current !== activeSection) {
-      formRef.current?.scrollIntoView?.({ block: "start" });
-    }
-    previousSection.current = activeSection;
-  }, [activeSection, section]);
-
-  useEffect(() => {
-    if (!errors.form && !errors.childcare) return;
-    const alert = formRef.current?.querySelector('[role="alert"]');
-    if (alert) { alert.tabIndex = -1; alert.focus(); }
-  }, [errors, activeSection]);
+  const sections = getInputSections(country, { children, childcareCosts: parseNumber(childcareCosts), childcareCounty });
+  // Keep an open editor mounted when its last optional value is cleared.
+  if (section && !sections.some(item => item.id === section)) sections.push(getInputSection(section));
+  const { currentStep, currentStepIndex: stepIndex, isLastStep: lastStep, goNext, goBack, goToStep, hasVisitedStep } = useWizardSteps({
+    steps: sections,
+    state: null,
+    initialStepId: section || "comparison",
+  });
+  const activeSection = currentStep.id;
+  const hasEnteredHousehold = hasVisitedStep("household");
+  const previousSection = useRef(activeSection);
+  const { headingRef: stepHeadingRef, errorRef } = useWizardStepFocus({
+    stepId: activeSection,
+    hasError: Boolean(errors.form),
+    errorRevision: errors,
+    preventScroll: true,
+    onStepFocus: () => {
+      if (!section && previousSection.current !== activeSection) {
+        formRef.current?.scrollIntoView?.({ block: "start" });
+      }
+      previousSection.current = activeSection;
+    },
+  });
   const hasPaidChildcare = country.id === "us" && children.some((child) => Number(child.childcareCost) > 0);
   const nondefaultWorkHours = country.id === "us" && (Number(childcareWorkHours.head) !== 40 || Number(childcareWorkHours.spouse) !== 40);
   const adultInputs = ["age"];
@@ -188,7 +195,7 @@ export default function InputForm({ country, countries, countryId, onCountryChan
       setChildcareActivityEligible(false);
       setChildren((current) => current.map((child) => ({ age: child.age, isDisabled: child.isDisabled })));
       // Country defaults apply only before household answers have been entered.
-      if (!section && furthestStep === 0) {
+      if (!section && !hasEnteredHousehold) {
         if (initialValues?.headAge == null) setHeadAge(String(country.defaultAge));
         if (initialValues?.spouseAge == null) setSpouseAge(String(country.defaultAge));
       }
@@ -224,7 +231,7 @@ export default function InputForm({ country, countries, countryId, onCountryChan
         setSpouseESI(false);
       }
     }
-  }, [country, section, furthestStep, initialValues]);
+  }, [country, section, hasEnteredHousehold, initialValues]);
 
   // County and state-specific provider choices cannot survive a state change.
   const previousRegion = useRef(regionCode);
@@ -293,10 +300,7 @@ export default function InputForm({ country, countries, countryId, onCountryChan
   }
 
   const data = buildFormData();
-  const sections = getInputSections(country, data);
-  const stepIndex = Math.max(0, sections.findIndex((item) => item.id === activeSection));
   const current = getInputSection(activeSection);
-  const lastStep = stepIndex === sections.length - 1;
   const initialChildren = initialValues?.children || [];
   const childrenChanged = children.length !== initialChildren.length || children.some((child, index) => String(child.age) !== String(initialChildren[index]?.age));
   const comparisonChanged = country.id !== initialCountry || regionCode !== (initialValues?.regionCode || initialValues?.stateCode || country.defaultRegion);
@@ -306,7 +310,7 @@ export default function InputForm({ country, countries, countryId, onCountryChan
 
   function showError(target, message, fields = {}) {
     if (section && activeSection !== target) setFollowup(section);
-    setActiveSection(target);
+    goToStep(target);
     setErrors({ ...fields, form: message });
   }
 
@@ -345,10 +349,9 @@ export default function InputForm({ country, countries, countryId, onCountryChan
     setErrors({});
     if (needsCareFollowup) {
       setFollowup(activeSection);
-      setActiveSection("childcare");
+      goToStep("childcare");
     } else if (!section && !lastStep) {
-      setActiveSection(sections[stepIndex + 1].id);
-      setFurthestStep(Math.max(furthestStep, stepIndex + 1));
+      goNext();
     } else {
       onCalculate(data);
     }
@@ -656,13 +659,13 @@ export default function InputForm({ country, countries, countryId, onCountryChan
       {!section && <nav className="journey-progress" aria-label="Setup progress">
         <p>Step {stepIndex + 1} of {sections.length}</p>
         <ol>{sections.map((item, index) => <li key={item.id} aria-current={activeSection === item.id ? "step" : undefined} className={index < stepIndex ? "is-complete" : undefined}>
-          <button type="button" disabled={index > furthestStep} onClick={() => { setErrors({}); setActiveSection(item.id); }}>{item.label}</button>
+          <button type="button" disabled={!hasVisitedStep(item.id)} onClick={() => { setErrors({}); goToStep(item.id); }}>{item.label}</button>
         </li>)}</ol>
       </nav>}
       <section className="journey-step" aria-labelledby="journey-step-title" key={activeSection}>
         <h2 id="journey-step-title" className="journey-step-title" tabIndex={-1} ref={stepHeadingRef}>{current.title}</h2>
         <p className="journey-description">{followup && activeSection !== section ? "Review these details to finish updating your household." : current.description}</p>
-        {errors.form && <p role="alert" tabIndex={-1} className="sf-childcare-error">{errors.form}</p>}
+        {errors.form && <p role="alert" tabIndex={-1} ref={errorRef} className="sf-childcare-error">{errors.form}</p>}
         {activeSection === "comparison" && comparisonFields}
         {activeSection === "household" && <><div className="journey-people">{adultFields}</div>{childrenFields}</>}
         {activeSection === "circumstances" && <>
@@ -686,7 +689,7 @@ export default function InputForm({ country, countries, countryId, onCountryChan
         </>}
       </section>
       <div className="journey-actions">
-        {(section ? followup && activeSection !== section : stepIndex > 0) && <button type="button" className="journey-back" onClick={() => { setErrors({}); setActiveSection(section || sections[stepIndex - 1].id); setFollowup(null); }}>Back</button>}
+        {(section ? followup && activeSection !== section : stepIndex > 0) && <button type="button" className="journey-back" onClick={() => { setErrors({}); if (section) goToStep(section); else goBack(); setFollowup(null); }}>Back</button>}
         {onCancel && <button type="button" className="journey-cancel" onClick={onCancel}>Cancel</button>}
         <button type="submit" className="btn-calc journey-next" disabled={loading}>
           {loading ? <><span className="spinner" /> Calculating...</> : section ? needsCareFollowup ? "Continue" : "Save changes" : lastStep ? "Calculate" : "Continue"}

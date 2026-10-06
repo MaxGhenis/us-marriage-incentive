@@ -30,3 +30,6 @@ out/
 next-env.d.ts
 .vercel
 .env*.local
+
+# Hosted browser test artifacts
+output/playwright/

@@ -1948,22 +1948,23 @@ body footer .grid > div {
 .journey-actions .journey-next:hover { background: var(--color-teal-700); }
 .journey-back, .journey-cancel { padding: 0.65rem 1rem; border-radius: var(--radius-md); cursor: pointer; min-height: 44px; font-size: 0.9rem; color: var(--muted-foreground); }
 .journey-back { margin-right: auto; border: 1px solid var(--border); }
-.journey-back:hover, .journey-cancel:hover, .household-edit-link:hover { color: var(--primary); background: var(--muted); }
-.journey-back:focus-visible, .journey-cancel:focus-visible, .journey-progress button:focus-visible, .household-edit-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.journey-back:hover, .journey-cancel:hover { color: var(--primary); background: var(--muted); }
+.journey-back:focus-visible, .journey-cancel:focus-visible, .journey-progress button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 .journey-loading { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 300px; color: var(--muted-foreground); }
 .household-summary { padding: 1.25rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 1.75rem; }
-.household-summary-primary { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
-.household-summary-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.household-summary-heading h2 { font-size: 0.8rem; font-weight: 500; color: var(--muted-foreground); }
-.household-summary-item p { font-size: 0.9rem; color: var(--foreground); }
-.household-summary-item .household-summary-secondary { font-size: 0.8rem; color: var(--muted-foreground); margin-top: 0.2rem; }
-.household-edit-link { color: var(--primary); font-size: 0.8rem; cursor: pointer; border-radius: var(--radius-sm); padding: 0.4rem 0.55rem; margin-right: -0.55rem; text-decoration: underline; text-underline-offset: 3px; }
+.household-summary-primary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
+.household-summary .pe-wizard-review-list > [role="listitem"] { min-width: 0; }
+.household-summary .pe-wizard-review-item { display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 0.5rem 0; text-align: left; background: transparent; border: 0; border-radius: var(--radius-sm); cursor: pointer; font: inherit; }
+.household-summary .pe-wizard-review-item:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.household-summary .pe-wizard-review-item:hover .household-review-edit { color: var(--color-teal-700); }
+.household-summary .pe-wizard-review-item-label { display: flex; align-items: baseline; justify-content: space-between; width: 100%; gap: 1rem; font-size: 0.8rem; font-weight: 500; color: var(--muted-foreground); }
+.household-summary .pe-wizard-review-item-value { font-size: 0.9rem; color: var(--foreground); }
+.household-summary-secondary { display: block; font-size: 0.8rem; color: var(--muted-foreground); margin-top: 0.2rem; }
+.household-review-edit { color: var(--primary); font-size: 0.8rem; text-decoration: underline; text-underline-offset: 3px; }
 .household-summary-details { margin-top: 1rem; color: var(--muted-foreground); font-size: 0.8rem; }
 .household-summary-details summary { cursor: pointer; width: fit-content; padding: 0.3rem 0; }
-.household-summary-details dl { margin-top: 0.65rem; }
-.household-detail-row { display: grid; grid-template-columns: 11rem 1fr auto; gap: 1rem; align-items: baseline; border-top: 1px solid var(--border); padding: 0.5rem 0; }
-.household-detail-row dt { font-weight: 500; color: var(--foreground); }
-.household-detail-row dd { min-width: 0; }
+.household-summary-details .pe-wizard-review-list { display: grid; margin-top: 0.65rem; }
+.household-summary-details .pe-wizard-review-item { border-top: 1px solid var(--border); padding: 0.75rem 0; }
 .results-workspace, .results-workspace-content { min-width: 0; }
 .results-workspace { scroll-margin-top: 74px; }
 .results-workspace .results { box-shadow: none; border: 0; border-radius: 0; background: transparent; }
@@ -1999,10 +2000,6 @@ body footer .grid > div {
   .journey-form .sf-year { flex-basis: 105px; }
   .journey-actions .journey-next { min-width: 0; flex: 1; }
   .household-summary-primary { grid-template-columns: 1fr; gap: 0.65rem; }
-  .household-detail-row { grid-template-columns: 1fr auto; gap: 0.1rem 0.75rem; }
-  .household-detail-row dt { grid-column: 1; }
-  .household-detail-row dd { grid-column: 1; }
-  .household-detail-row button { grid-column: 2; grid-row: 1 / span 2; }
   .household-edit-dialog { padding: 1.5rem 1rem; }
   .impact-drivers { padding: 1.25rem 0; }
   .impact-drivers-list { grid-template-columns: 1fr; gap: 1rem; }

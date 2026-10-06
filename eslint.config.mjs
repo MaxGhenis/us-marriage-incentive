@@ -24,6 +24,7 @@ const config = [
       "out/**",
       "build/**",
       "coverage/**",
+      "output/playwright/**",
       "**/.venv/**",
       "next-env.d.ts",
     ],

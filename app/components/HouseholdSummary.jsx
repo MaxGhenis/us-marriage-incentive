@@ -1,3 +1,4 @@
+import { WizardReviewList } from "policyengine-household-wizard/primitives";
 import { getInputSections } from "@/lib/inputSections";
 import { formatCurrency, formatYearLabel } from "@/lib/utils";
 
@@ -36,25 +37,27 @@ export default function HouseholdSummary({ country, data, onEdit }) {
     housing: `${tenure}${data.tenureType?.startsWith("RENT_") ? ` · ${money(data.rent)} a year per home` : ""}`,
     finances: `${money(total(data.selfEmploymentIncome))} self-employment · ${money(total(data.pensionIncome))} pensions · ${money(data.savings)} savings`,
   };
-  const editButton = (id, label) => <button type="button" className="household-edit-link" aria-label={`Edit ${label}`} onClick={event => onEdit(id, event)}>Edit</button>;
+  const reviewItem = (id, label, value, editLabel = label.toLowerCase()) => ({
+    id,
+    label: <><span>{label}</span><span className="household-review-edit" aria-hidden="true">Edit</span></>,
+    value,
+    editAriaLabel: `Edit ${editLabel}`,
+    onEdit: event => onEdit(id, event),
+  });
 
   return <section className="household-summary" aria-label="Your household">
-    <div className="household-summary-primary">
-      <div className="household-summary-item">
-        <div className="household-summary-heading"><h2>Comparison</h2>{editButton("comparison", "comparison")}</div>
-        <p>{regionName} · {formatYearLabel(data.year || country.defaultYear, country.id)} · {living}</p>
-      </div>
-      <div className="household-summary-item">
-        <div className="household-summary-heading"><h2>Household</h2>{editButton("household", "household")}</div>
-        <p>You: {money(data.headIncome)} · Partner: {money(data.spouseIncome)} a year</p>
-        <p className="household-summary-secondary">Ages {data.headAge ?? country.defaultAge} and {data.spouseAge ?? country.defaultAge} · {childSummary}</p>
-      </div>
-    </div>
+    <WizardReviewList className="household-summary-primary" items={[
+      reviewItem("comparison", "Comparison", `${regionName} · ${formatYearLabel(data.year || country.defaultYear, country.id)} · ${living}`),
+      reviewItem("household", "Household", <>
+        <span>You: {money(data.headIncome)} · Partner: {money(data.spouseIncome)} a year</span>
+        <span className="household-summary-secondary">Ages {data.headAge ?? country.defaultAge} and {data.spouseAge ?? country.defaultAge} · {childSummary}</span>
+      </>),
+    ]} />
     <details className="household-summary-details">
       <summary>Other household details</summary>
-      <dl>{getInputSections(country, data).filter(item => EDIT_LABELS[item.id]).map(item => <div className="household-detail-row" key={item.id}>
-        <dt>{item.label}</dt><dd>{descriptions[item.id]}</dd>{editButton(item.id, EDIT_LABELS[item.id])}
-      </div>)}</dl>
+      <WizardReviewList items={getInputSections(country, data).filter(item => EDIT_LABELS[item.id]).map(item =>
+        reviewItem(item.id, item.label, descriptions[item.id], EDIT_LABELS[item.id]),
+      )} />
     </details>
   </section>;
 }

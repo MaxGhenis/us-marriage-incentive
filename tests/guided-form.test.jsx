@@ -66,6 +66,31 @@ describe("focused household journey", () => {
     expect(screen.queryByLabelText("Your work hours / week")).toBeNull();
   });
 
+  it("keeps the childcare editor open after clearing the last optional cost", () => {
+    const formProps = props({ country: COUNTRIES.uk, countryId: "uk", section: "childcare", initialValues: { childcareCosts: 1200, children: [] } });
+    render(<InputForm {...formProps} />);
+    fireEvent.change(screen.getByLabelText("Annual childcare costs"), { target: { value: "0" } });
+    expect(screen.getByRole("heading", { name: "Do you pay for childcare?" })).toBeTruthy();
+    save();
+    expect(formProps.onCalculate).toHaveBeenCalledOnce();
+    expect(formProps.onCalculate.mock.calls[0][0]).toMatchObject({ children: [], childcareCosts: 0 });
+  });
+
+  it("keeps newly added childcare unvisited while retaining access to previously visited work", () => {
+    render(<InputForm {...props()} />);
+    next(); next(); next();
+    const navigation = within(screen.getByRole("navigation", { name: "Setup progress" }));
+    fireEvent.click(navigation.getByRole("button", { name: "Household", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Add child" }));
+    expect(navigation.getByRole("button", { name: "Childcare", exact: true }).disabled).toBe(true);
+    expect(navigation.getByRole("button", { name: "Work", exact: true }).disabled).toBe(false);
+    fireEvent.click(navigation.getByRole("button", { name: "Work", exact: true }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "How many hours do you work?" }));
+    next();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Do you pay for childcare?" }));
+    expect(navigation.getByRole("button", { name: "Childcare", exact: true }).disabled).toBe(false);
+  });
+
   it.each(["", "17", "101", "35.5"])("blocks invalid adult age %j without silently replacing it", (value) => {
     const formProps = props({ section: "household" });
     render(<InputForm {...formProps} />);

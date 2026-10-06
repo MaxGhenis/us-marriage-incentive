@@ -122,6 +122,18 @@ it.each([
   expect(screen.getByRole("textbox", { name: "Your partner income" }).value).toBe("10,000");
 });
 
+it("renders shared review rows with native edit buttons inside list items", async () => {
+  await sharedResults();
+  const household = within(summary());
+  const button = household.getByRole("button", { name: "Edit household", exact: true });
+  expect(button.tagName).toBe("BUTTON");
+  expect(button.getAttribute("role")).toBeNull();
+  expect(button.parentElement.getAttribute("role")).toBe("listitem");
+  expect(button.textContent).toContain("15,000");
+  expect(button.textContent).toContain("Edit");
+  expect(document.getElementById(button.getAttribute("aria-describedby")).textContent).toContain("15,000");
+});
+
 it("uses a country-only UK link for setup with fiscal-year labels", () => {
   window.history.replaceState(null, "", "#country=uk");
   render(<MarriageApp initialCountry="us" />);

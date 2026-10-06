@@ -16,15 +16,18 @@
     "test:frontend": "vitest run --config vitest.ci.config.js",
     "test:backend": "uv run --project backend --no-sync pytest backend/tests -q",
     "test:live:uk": "bun scripts/test-ci.mjs --live-uk",
-    "test:frontend:live:uk": "vitest run tests/uk-api-live.test.js tests/uk-live.test.js tests/uk-combinations.test.js --maxWorkers=1"
+    "test:frontend:live:uk": "vitest run tests/uk-api-live.test.js tests/uk-live.test.js tests/uk-combinations.test.js --maxWorkers=1",
+    "test:browser": "playwright test"
   },
   "dependencies": {
+    "@policyengine/ui-kit": "^0.12.0",
     "next": "^16.2.6",
+    "policyengine-household-wizard": "/tmp/policyengine-household-wizard-72d3ad5.tgz",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "@policyengine/ui-kit": "^0.12.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
